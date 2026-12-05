@@ -267,20 +267,19 @@ class AetherService : Service(), TextToSpeech.OnInitListener {
 
     private suspend fun speakAndWait(text: String) {
         if (text.isBlank()) return
-        val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        @Suppress("DEPRECATION")
-        am.isSpeakerphoneOn = false
+        // Выходим из режима звонка (SCO) в обычный режим (A2DP), чтобы TTS играл
+        // чисто и громко в наушники и не срывался в динамик телефона.
+        disableBluetoothMic()
+        kotlinx.coroutines.delay(350)
+
         val deferred = CompletableDeferred<Unit>()
         activeUtterance = deferred
         val id = UUID.randomUUID().toString()
-        val params = Bundle().apply {
-            putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_VOICE_CALL)
-        }
-        // Небольшая пауза в канале, чтобы не проглотить первый слог
-        tts?.playSilentUtterance(150, TextToSpeech.QUEUE_FLUSH, null)
-        tts?.speak(text, TextToSpeech.QUEUE_ADD, params, id)
+        tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, id)
         withTimeoutOrNull(20000) { deferred.await() }
         activeUtterance = null
+
+        enableBluetoothMic()
     }
 
     private fun calcRms(buf: ShortArray, len: Int): Double {
