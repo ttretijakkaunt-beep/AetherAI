@@ -14,6 +14,7 @@ import android.media.AudioManager
 import android.media.AudioRecord
 import android.media.MediaRecorder
 import android.os.Build
+import android.os.Bundle
 import android.os.IBinder
 import android.os.PowerManager
 import android.speech.tts.TextToSpeech
@@ -86,12 +87,6 @@ class AetherService : Service(), TextToSpeech.OnInitListener {
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
             tts?.language = Locale("ru", "RU")
-            tts?.setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                    .build()
-            )
             ttsReady.complete(true)
         } else {
             ttsReady.complete(false)
@@ -275,9 +270,12 @@ class AetherService : Service(), TextToSpeech.OnInitListener {
         val deferred = CompletableDeferred<Unit>()
         activeUtterance = deferred
         val id = UUID.randomUUID().toString()
-        // Прогреваем аудиоканал (BT-наушники часто «просыпаются» 0.4–0.5 с и глотают начало фразы)
-        tts?.playSilentUtterance(450, TextToSpeech.QUEUE_FLUSH, null)
-        tts?.speak(text, TextToSpeech.QUEUE_ADD, null, id)
+        val params = Bundle().apply {
+            putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_VOICE_CALL)
+        }
+        // Небольшая пауза в канале, чтобы не проглотить первый слог
+        tts?.playSilentUtterance(150, TextToSpeech.QUEUE_FLUSH, null)
+        tts?.speak(text, TextToSpeech.QUEUE_ADD, params, id)
         withTimeoutOrNull(20000) { deferred.await() }
         activeUtterance = null
     }
