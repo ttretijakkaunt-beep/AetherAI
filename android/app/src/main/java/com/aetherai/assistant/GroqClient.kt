@@ -61,8 +61,9 @@ object GroqClient {
         val payload = JSONObject()
             .put("model", model)
             .put("messages", messages)
-            .put("max_tokens", 140)
+            .put("max_tokens", 600)
             .put("temperature", 0.4)
+            .put("reasoning_effort", "low")
 
         val req = Request.Builder()
             .url("https://api.groq.com/openai/v1/chat/completions")
