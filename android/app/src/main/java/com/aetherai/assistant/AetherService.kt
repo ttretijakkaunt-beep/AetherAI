@@ -269,7 +269,9 @@ class AetherService : Service(), TextToSpeech.OnInitListener {
         val deferred = CompletableDeferred<Unit>()
         activeUtterance = deferred
         val id = UUID.randomUUID().toString()
-        tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, id)
+        // Прогреваем аудиоканал (BT-наушники часто «просыпаются» 0.4–0.5 с и глотают начало фразы)
+        tts?.playSilentUtterance(450, TextToSpeech.QUEUE_FLUSH, null)
+        tts?.speak(text, TextToSpeech.QUEUE_ADD, null, id)
         withTimeoutOrNull(20000) { deferred.await() }
         activeUtterance = null
     }
