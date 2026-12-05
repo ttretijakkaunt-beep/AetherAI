@@ -52,7 +52,7 @@ object GroqClient {
     fun ask(
         question: String,
         apiKey: String,
-        model: String = "llama-3.3-70b-versatile"
+        model: String = "openai/gpt-oss-20b"
     ): String {
         val messages = JSONArray()
             .put(JSONObject().put("role", "system").put("content", SYSTEM_PROMPT))
