@@ -267,6 +267,9 @@ class AetherService : Service(), TextToSpeech.OnInitListener {
 
     private suspend fun speakAndWait(text: String) {
         if (text.isBlank()) return
+        val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        @Suppress("DEPRECATION")
+        am.isSpeakerphoneOn = false
         val deferred = CompletableDeferred<Unit>()
         activeUtterance = deferred
         val id = UUID.randomUUID().toString()
